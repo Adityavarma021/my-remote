@@ -1,0 +1,28 @@
+name: Build APKs
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+      - name: Name the APKs
+        run: |
+          mkdir out
+          cp app/build/outputs/apk/release/*.apk out/MyRemote.apk
+          cp launcher/build/outputs/apk/release/*.apk out/HQLauncher.apk
+          cp tv-setup/* out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyRemote-and-HQLauncher
+          path: out/*
