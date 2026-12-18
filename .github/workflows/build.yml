@@ -4,6 +4,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,3 +29,12 @@ jobs:
         with:
           name: MyRemote-and-HQLauncher
           path: out/*
+      - name: Publish as a release (direct download links)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" out/MyRemote.apk out/HQLauncher.apk \
+            --title "Build ${{ github.run_number }}" \
+            --notes "MyRemote.apk = phone remote. HQLauncher.apk = TV home screen." \
+            --latest
